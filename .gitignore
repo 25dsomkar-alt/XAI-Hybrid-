@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+# keep trained artifacts in git so the backend can deploy; ignore the raw dataset
+*.xlsx
+*.csv
+!backend/artifacts/**

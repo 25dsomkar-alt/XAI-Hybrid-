@@ -1,0 +1,503 @@
+{
+  "training_set_attack_rate": 0.4471097129374754,
+  "shap_base_value": 0.44755144842050065,
+  "alpha_default": 0.7,
+  "budget": 5,
+  "lambda_penalty": 0.5,
+  "n_candidates": 100,
+  "features": [
+    {
+      "feature": "network_packet_size",
+      "shap": 0.010619609080217538,
+      "lime": 0.0016160686257334137,
+      "hybrid": 0.0079185469438723
+    },
+    {
+      "feature": "login_attempts",
+      "shap": 0.2672335140614399,
+      "lime": 0.3174553082621311,
+      "hybrid": 0.2823000523216473
+    },
+    {
+      "feature": "session_duration",
+      "shap": 0.022764296759791084,
+      "lime": 0.0028976738580184227,
+      "hybrid": 0.016804309889259288
+    },
+    {
+      "feature": "ip_reputation_score",
+      "shap": 0.14427492488144164,
+      "lime": 0.1667190461943791,
+      "hybrid": 0.15100816127532288
+    },
+    {
+      "feature": "failed_logins",
+      "shap": 0.4275533297570183,
+      "lime": 0.4583838141067149,
+      "hybrid": 0.4368024750619273
+    },
+    {
+      "feature": "unusual_time_access",
+      "shap": 0.004919090226999754,
+      "lime": 0.004027107419780963,
+      "hybrid": 0.004651495384834117
+    },
+    {
+      "feature": "protocol_type_TCP",
+      "shap": 0.0027289912487853717,
+      "lime": 0.004228633998306041,
+      "hybrid": 0.0031788840736415728
+    },
+    {
+      "feature": "protocol_type_UDP",
+      "shap": 0.004799831519948164,
+      "lime": 0.001399138855977746,
+      "hybrid": 0.0037796237207570384
+    },
+    {
+      "feature": "encryption_used_DES",
+      "shap": 0.007058587379437919,
+      "lime": 0.005701990340808296,
+      "hybrid": 0.006651608267849033
+    },
+    {
+      "feature": "encryption_used_None",
+      "shap": 0.006094906716434118,
+      "lime": 0.003421603446712023,
+      "hybrid": 0.005292915735517489
+    },
+    {
+      "feature": "browser_type_Edge",
+      "shap": 0.0033441169668800732,
+      "lime": 0.0028034450814608037,
+      "hybrid": 0.0031819154012542924
+    },
+    {
+      "feature": "browser_type_Firefox",
+      "shap": 0.00691668528043613,
+      "lime": 0.0034493834823116363,
+      "hybrid": 0.005876494740998781
+    },
+    {
+      "feature": "browser_type_Safari",
+      "shap": 0.002384578173486182,
+      "lime": 0.008248107209321825,
+      "hybrid": 0.004143636884236876
+    },
+    {
+      "feature": "browser_type_Unknown",
+      "shap": 0.0893075379448835,
+      "lime": 0.019648679115217872,
+      "hybrid": 0.06840988029598381
+    }
+  ],
+  "raw_shap_global": [
+    0.003792067386825671,
+    0.09542418046507295,
+    0.008128712335337372,
+    0.051517926248226015,
+    0.15267144257885423,
+    0.0017565167871769294,
+    0.0009744726604606509,
+    0.0017139316929244703,
+    0.0025204919311471972,
+    0.00217637926316786,
+    0.001194122758384675,
+    0.002469821297446642,
+    0.0008514890759828278,
+    0.03189008177987956
+  ],
+  "raw_lime_global": [
+    0.0005169779021220809,
+    0.10155347159740467,
+    0.0009269614719935017,
+    0.053333169998426966,
+    0.1466362868569782,
+    0.0012882655552785061,
+    0.00135273360207352,
+    0.00044758239781593457,
+    0.0018240580612556925,
+    0.0010945657527211094,
+    0.0008968178292987613,
+    0.0011034525439727167,
+    0.0026385569855475995,
+    0.0062855826458764075
+  ],
+  "selected_instances": [
+    {
+      "pick": 1,
+      "candidate_idx": 0,
+      "prediction": 0.7344,
+      "actual": "Attack",
+      "treeshap_top": [
+        "browser_type_Unknown",
+        "failed_logins",
+        "login_attempts"
+      ],
+      "lime_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "overlap_count": 2,
+      "jaccard": 0.5,
+      "agreement": "Partial Agreement",
+      "inputs": {
+        "network_packet_size": 318,
+        "protocol_type": "TCP",
+        "login_attempts": 5,
+        "session_duration": 504.98867,
+        "encryption_used": "AES",
+        "ip_reputation_score": 0.394231457,
+        "failed_logins": 1,
+        "browser_type": "Unknown",
+        "unusual_time_access": 0
+      },
+      "shap_contributions": [
+        {
+          "feature": "browser_type_Unknown",
+          "value": 1.0,
+          "shap": 0.3296891979823979
+        },
+        {
+          "feature": "failed_logins",
+          "value": 1.0,
+          "shap": -0.06695319817818259
+        },
+        {
+          "feature": "login_attempts",
+          "value": 5.0,
+          "shap": 0.04254973804363036
+        },
+        {
+          "feature": "ip_reputation_score",
+          "value": 0.394231457,
+          "shap": -0.02341605229584425
+        },
+        {
+          "feature": "browser_type_Firefox",
+          "value": 0.0,
+          "shap": 0.007647085999049936
+        }
+      ]
+    },
+    {
+      "pick": 2,
+      "candidate_idx": 8,
+      "prediction": 0.2273,
+      "actual": "Attack",
+      "treeshap_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "lime_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "overlap_count": 3,
+      "jaccard": 1.0,
+      "agreement": "Strong Agreement",
+      "inputs": {
+        "network_packet_size": 718,
+        "protocol_type": "TCP",
+        "login_attempts": 4,
+        "session_duration": 521.1063875,
+        "encryption_used": "DES",
+        "ip_reputation_score": 0.103558471,
+        "failed_logins": 1,
+        "browser_type": "Chrome",
+        "unusual_time_access": 0
+      },
+      "shap_contributions": [
+        {
+          "feature": "failed_logins",
+          "value": 1.0,
+          "shap": -0.09708715852669515
+        },
+        {
+          "feature": "login_attempts",
+          "value": 4.0,
+          "shap": -0.060006656321473714
+        },
+        {
+          "feature": "ip_reputation_score",
+          "value": 0.103558471,
+          "shap": -0.04581116299560763
+        },
+        {
+          "feature": "browser_type_Unknown",
+          "value": 0.0,
+          "shap": -0.018498740012029526
+        },
+        {
+          "feature": "session_duration",
+          "value": 521.1063875,
+          "shap": -0.006219312967155977
+        }
+      ]
+    },
+    {
+      "pick": 3,
+      "candidate_idx": 30,
+      "prediction": 0.8932,
+      "actual": "Attack",
+      "treeshap_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "lime_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "overlap_count": 3,
+      "jaccard": 1.0,
+      "agreement": "Strong Agreement",
+      "inputs": {
+        "network_packet_size": 280,
+        "protocol_type": "ICMP",
+        "login_attempts": 4,
+        "session_duration": 249.8865832,
+        "encryption_used": "None",
+        "ip_reputation_score": 0.176213217,
+        "failed_logins": 3,
+        "browser_type": "Firefox",
+        "unusual_time_access": 0
+      },
+      "shap_contributions": [
+        {
+          "feature": "failed_logins",
+          "value": 3.0,
+          "shap": 0.5124308224872691
+        },
+        {
+          "feature": "login_attempts",
+          "value": 4.0,
+          "shap": -0.03428056431996788
+        },
+        {
+          "feature": "ip_reputation_score",
+          "value": 0.176213217,
+          "shap": -0.023918243001994795
+        },
+        {
+          "feature": "browser_type_Unknown",
+          "value": 0.0,
+          "shap": -0.008271102278864555
+        },
+        {
+          "feature": "network_packet_size",
+          "value": 280.0,
+          "shap": 0.007778580667649935
+        }
+      ]
+    },
+    {
+      "pick": 4,
+      "candidate_idx": 2,
+      "prediction": 0.2013,
+      "actual": "Normal",
+      "treeshap_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "lime_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "overlap_count": 3,
+      "jaccard": 1.0,
+      "agreement": "Strong Agreement",
+      "inputs": {
+        "network_packet_size": 465,
+        "protocol_type": "TCP",
+        "login_attempts": 1,
+        "session_duration": 528.0661608,
+        "encryption_used": "DES",
+        "ip_reputation_score": 0.283084331,
+        "failed_logins": 1,
+        "browser_type": "Firefox",
+        "unusual_time_access": 0
+      },
+      "shap_contributions": [
+        {
+          "feature": "failed_logins",
+          "value": 1.0,
+          "shap": -0.10284898985199818
+        },
+        {
+          "feature": "login_attempts",
+          "value": 1.0,
+          "shap": -0.07581748644971631
+        },
+        {
+          "feature": "ip_reputation_score",
+          "value": 0.283084331,
+          "shap": -0.045554750366504894
+        },
+        {
+          "feature": "browser_type_Unknown",
+          "value": 0.0,
+          "shap": -0.007802682831259684
+        },
+        {
+          "feature": "session_duration",
+          "value": 528.0661608,
+          "shap": -0.007642510435103898
+        }
+      ]
+    },
+    {
+      "pick": 5,
+      "candidate_idx": 4,
+      "prediction": 0.2121,
+      "actual": "Normal",
+      "treeshap_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "lime_top": [
+        "failed_logins",
+        "login_attempts",
+        "ip_reputation_score"
+      ],
+      "overlap_count": 3,
+      "jaccard": 1.0,
+      "agreement": "Strong Agreement",
+      "inputs": {
+        "network_packet_size": 421,
+        "protocol_type": "ICMP",
+        "login_attempts": 4,
+        "session_duration": 1069.92546,
+        "encryption_used": "AES",
+        "ip_reputation_score": 0.10496465,
+        "failed_logins": 1,
+        "browser_type": "Chrome",
+        "unusual_time_access": 0
+      },
+      "shap_contributions": [
+        {
+          "feature": "failed_logins",
+          "value": 1.0,
+          "shap": -0.09887646769716174
+        },
+        {
+          "feature": "login_attempts",
+          "value": 4.0,
+          "shap": -0.059223235843778345
+        },
+        {
+          "feature": "ip_reputation_score",
+          "value": 0.10496465,
+          "shap": -0.0447570488892206
+        },
+        {
+          "feature": "browser_type_Unknown",
+          "value": 0.0,
+          "shap": -0.01919572848498237
+        },
+        {
+          "feature": "session_duration",
+          "value": 1069.92546,
+          "shap": -0.006524860617156193
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Clear attack",
+      "probability": 0.9829,
+      "inputs": {
+        "network_packet_size": 196,
+        "protocol_type": "TCP",
+        "login_attempts": 8,
+        "session_duration": 362.3629346,
+        "encryption_used": "AES",
+        "ip_reputation_score": 0.278882361,
+        "failed_logins": 3,
+        "browser_type": "Chrome",
+        "unusual_time_access": 0
+      }
+    },
+    {
+      "title": "Borderline case",
+      "probability": 0.4307,
+      "inputs": {
+        "network_packet_size": 661,
+        "protocol_type": "UDP",
+        "login_attempts": 3,
+        "session_duration": 1416.881707,
+        "encryption_used": "AES",
+        "ip_reputation_score": 0.385554091,
+        "failed_logins": 1,
+        "browser_type": "Unknown",
+        "unusual_time_access": 0
+      }
+    },
+    {
+      "title": "Clear normal",
+      "probability": 0.1879,
+      "inputs": {
+        "network_packet_size": 592,
+        "protocol_type": "TCP",
+        "login_attempts": 4,
+        "session_duration": 284.5119043,
+        "encryption_used": "AES",
+        "ip_reputation_score": 0.02712707,
+        "failed_logins": 1,
+        "browser_type": "Safari",
+        "unusual_time_access": 0
+      }
+    }
+  ],
+  "metrics": {
+    "report": {
+      "0": {
+        "precision": 0.828750981932443,
+        "recall": 1.0,
+        "f1-score": 0.9063573883161512,
+        "support": 1055.0
+      },
+      "1": {
+        "precision": 1.0,
+        "recall": 0.7444314185228605,
+        "f1-score": 0.853494623655914,
+        "support": 853.0
+      },
+      "accuracy": 0.8857442348008385,
+      "macro avg": {
+        "precision": 0.9143754909662215,
+        "recall": 0.8722157092614302,
+        "f1-score": 0.8799260059860325,
+        "support": 1908.0
+      },
+      "weighted avg": {
+        "precision": 0.9053104223997523,
+        "recall": 0.8857442348008385,
+        "f1-score": 0.8827242969874393,
+        "support": 1908.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        1055,
+        0
+      ],
+      [
+        218,
+        635
+      ]
+    ],
+    "labels": [
+      "Normal",
+      "Attack"
+    ]
+  }
+}

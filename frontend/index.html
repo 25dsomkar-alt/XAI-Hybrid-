@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrusion Detection: Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f3; --panel:#ffffff; --ink:#15202b; --muted:#5b6b7a; --line:#d5dbe1;
+  --risk:#c23b2a; --safe:#1f7a6b; --accent:#16405b; --soft:#e3e9ee;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f161d; --panel:#16202a; --ink:#e6ecf1; --muted:#93a3b2; --line:#2a3846;
+         --risk:#ef6a58; --safe:#4cc0ad; --accent:#7fb4d6; --soft:#1e2b37; }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:68ch;margin:0}
+#status{display:inline-block;margin-top:10px;font-size:13px;color:var(--muted)}
+#status b{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
+#status.ok b{background:var(--safe)} #status.bad b{background:var(--risk)}
+nav{max-width:1180px;margin:14px auto 0;padding:0 24px;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:500 14px var(--font);
+  padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.card + .card{margin-top:18px}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+h3{font-size:14px;margin:18px 0 8px;font-weight:600}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+label span{float:right;font-family:var(--mono);color:var(--ink)}
+input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:400 14px var(--font)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.btn{background:var(--accent);color:var(--panel);border:0;border-radius:4px;padding:10px 16px;font:500 14px var(--font);cursor:pointer;margin-top:18px;width:100%}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent);margin-top:8px}
+.btn:disabled{opacity:.55;cursor:wait}
+.verdict{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.big{font:500 44px/1 var(--mono);letter-spacing:-.03em}
+.tag{display:inline-block;padding:3px 10px;border-radius:3px;font-weight:600;font-size:13px;color:#fff}
+.tag.attack{background:var(--risk)} .tag.normal{background:var(--safe)}
+.meter{position:relative;height:14px;background:var(--soft);border-radius:2px;margin:14px 0 4px}
+.meter i{position:absolute;top:0;bottom:0;left:0;background:var(--risk);border-radius:2px 0 0 2px}
+.meter u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);text-decoration:none}
+.legend{font-size:12px;color:var(--muted)}
+.bars{display:grid;grid-template-columns:minmax(120px,190px) 1fr 64px;gap:6px 10px;align-items:center;font-size:13px}
+.bars .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .name small{color:var(--muted);font-family:var(--mono)}
+.track{position:relative;height:16px;background:var(--soft);border-radius:2px}
+.track.div::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+.fill{position:absolute;top:0;bottom:0}
+.fill.pos{background:var(--risk)} .fill.neg{background:var(--safe)} .fill.neu{background:var(--accent)}
+.num{font-family:var(--mono);font-size:12px;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 10px;border-radius:3px;font-weight:600;font-size:13px;border:1px solid currentColor}
+.b-strong{color:var(--safe)} .b-partial{color:var(--accent)} .b-disc{color:var(--risk)}
+.summary{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0}
+.kv{display:flex;gap:26px;flex-wrap:wrap;margin:10px 0}
+.kv div{font-size:13px;color:var(--muted)} .kv b{display:block;font:500 18px var(--mono);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted)}
+td.r,th.r{text-align:right;font-family:var(--mono)}
+.tblwrap{overflow-x:auto}
+.err{color:var(--risk);margin-top:10px;font-size:13px}
+.empty{color:var(--muted)}
+ol.steps{padding-left:20px;max-width:75ch} ol.steps li{margin:8px 0}
+.pill{display:inline-block;background:var(--soft);border-radius:3px;padding:1px 7px;margin:2px 4px 2px 0;font:400 12px var(--mono)}
+input,select,button{font-size:16px}
+.btn{min-height:46px}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ex button{flex:1;min-width:110px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:10px;font:500 13px var(--font);cursor:pointer;min-height:44px}
+.ex button:active{background:var(--soft)}
+.exlabel{font-size:13px;color:var(--muted);margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 96px;gap:12px;align-items:center}
+.wf{display:grid;grid-template-columns:minmax(110px,190px) 1fr 64px;gap:8px 10px;align-items:center;font-size:13px}
+.wf .track{height:20px}
+.wf .tot{font-weight:600}
+.dl{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:10px 14px;font:500 13px var(--font);cursor:pointer;min-height:44px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Why did the model flag this session?</h1>
+  <p class="sub">Enter the details of a network session. A Random Forest predicts whether it is an attack, and two explanation methods, TreeSHAP and LIME, show which inputs drove that decision.</p>
+  <span id="status"><b></b><span>Connecting to the model server…</span></span>
+</header>
+
+<nav role="tablist" id="tabs">
+  <button role="tab" aria-selected="true" data-tab="predict">Predict &amp; explain</button>
+  <button role="tab" aria-selected="false" data-tab="global">Feature importance</button>
+  <button role="tab" aria-selected="false" data-tab="picks">Representative sessions</button>
+  <button role="tab" aria-selected="false" data-tab="perf">Model performance</button>
+  <button role="tab" aria-selected="false" data-tab="how">How it works</button>
+</nav>
+
+<main>
+<!-- ============ PREDICT ============ -->
+<section id="tab-predict">
+  <div class="grid">
+    <div class="card">
+      <h2>Session details</h2>
+      <div id="form"><p class="empty">Loading form…</p></div>
+      <button class="btn" id="go" disabled>Predict and explain</button>
+      <button class="btn ghost" id="reset" type="button">Reset to typical values</button>
+      <div class="exlabel">Or start from an example session</div>
+      <div class="ex" id="examples"></div>
+      <div class="err" id="err"></div>
+    </div>
+    <div id="result">
+      <div class="card"><p class="empty">Fill in the session details and select <b>Predict and explain</b>. The first request after a pause can take up to a minute while a free server wakes up.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GLOBAL ============ -->
+<section id="tab-global" hidden>
+  <div class="card">
+    <h2>Hybrid feature importance</h2>
+    <p class="sub">Hybrid importance = α × TreeSHAP + (1 − α) × LIME, with both scores normalized to sum to 1. Move the slider to change how much weight TreeSHAP gets.</p>
+    <label for="alpha">TreeSHAP weight (α) <span id="alphaVal">0.70</span></label>
+    <input type="range" id="alpha" min="0" max="1" step="0.05" value="0.7">
+    <h3>Ranked by hybrid importance</h3>
+    <div id="globalBars" class="bars"></div>
+  </div>
+</section>
+
+<!-- ============ PICKS ============ -->
+<section id="tab-picks" hidden>
+  <div class="card">
+    <h2>TreeSHAP-guided redundancy-aware SP-LIME</h2>
+    <p class="sub" id="picksIntro"></p>
+  </div>
+  <div id="picksList"></div>
+</section>
+
+<!-- ============ PERF ============ -->
+<section id="tab-perf" hidden>
+  <div class="card"><h2>Model performance on the held-out test set</h2><div id="perf"></div></div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section id="tab-how" hidden>
+  <div class="card">
+    <h2>How the explanations are produced</h2>
+    <ol class="steps">
+      <li>The dataset is cleaned and categorical columns are one-hot encoded.</li>
+      <li>A Random Forest is trained to predict <i>attack_detected</i>.</li>
+      <li><b>TreeSHAP</b> (SHAP’s <code>TreeExplainer</code>) gives each feature’s exact contribution to this session’s attack probability, measured against the training-set attack rate.</li>
+      <li><b>LIME</b> fits a small interpretable model around this one session and reports its four most influential features.</li>
+      <li>The two lists of top-3 features are compared with an overlap count and a Jaccard similarity. All three matching is <i>Strong Agreement</i>, some matching is <i>Partial Agreement</i>, none matching is <i>Discordant</i>.</li>
+      <li>Globally, TreeSHAP and LIME importances are normalized and blended into a hybrid score. That score guides SP-LIME, which picks a small set of representative sessions and uses a Jaccard penalty to avoid repeating the same explanation pattern.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script>
+const API = (window.API_URL || "").replace(/\/$/, "");
+const $ = (s, r=document) => r.querySelector(s);
+const pct = (v, d=1) => (v*100).toFixed(d) + "%";
+const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v*100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let schema = [], baseRate = 0;
+
+async function api(path, opts) {
+  const slow = setTimeout(() => setStatus("Waking the model server, this can take up to a minute…", ""), 4000);
+  try {
+    const r = await fetch(API + path, opts);
+    if (!r.ok) {
+      let msg = r.statusText;
+      try { const j = await r.json(); msg = j.detail || msg; } catch(e) {}
+      throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    }
+    setStatus("Connected to the model server", "ok");
+    return await r.json();
+  } finally { clearTimeout(slow); }
+}
+function setStatus(t, cls) {
+  const s = $("#status"); s.className = cls; s.querySelector("span").textContent = t;
+}
+
+/* ---------- tabs ---------- */
+const loaded = {};
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + b.dataset.tab);
+  const t = b.dataset.tab;
+  if (!loaded[t]) { loaded[t] = true; ({global: loadGlobal, picks: loadPicks, perf: loadPerf}[t] || (()=>{}))(); }
+}));
+
+/* ---------- form ---------- */
+function buildForm() {
+  const f = $("#form"); f.innerHTML = "";
+  schema.forEach(fd => {
+    const id = "f_" + fd.name;
+    let html = `<label for="${id}">${esc(fd.name.replace(/_/g, " "))}`;
+    if (fd.kind === "number") {
+      const st = fd.integer ? 1 : Math.max((fd.max - fd.min) / 200, 0.001);
+      html += `</label><div class="pair"><input type="range" id="${id}_r" min="${fd.min}" max="${fd.max}" step="${st}" value="${fd.default}" aria-label="${esc(fd.name)} slider">
+        <input type="number" id="${id}" min="${fd.min}" max="${fd.max}" step="${fd.integer ? 1 : "any"}" value="${fd.default}"></div>`;
+    } else {
+      const opts = fd.options.map(o => `<option value="${esc(o)}"${String(o) === String(fd.default) ? " selected" : ""}>${esc(o)}</option>`).join("");
+      html += `</label><select id="${id}">${opts}</select>`;
+    }
+    f.insertAdjacentHTML("beforeend", html);
+  });
+  f.querySelectorAll("input[type=number]").forEach(i => {
+    const r = $("#" + i.id + "_r");
+    i.addEventListener("input", () => { r.value = i.value; });
+    r.addEventListener("input", () => { i.value = r.value; });
+  });
+  $("#go").disabled = false;
+}
+function readForm() {
+  const v = {};
+  schema.forEach(fd => { v[fd.name] = $("#f_" + fd.name).value; });
+  return v;
+}
+
+$("#reset").addEventListener("click", buildForm);
+
+function fillForm(inputs) {
+  schema.forEach(fd => {
+    if (!(fd.name in inputs)) return;
+    const el = $("#f_" + fd.name), v = inputs[fd.name];
+    el.value = String(v);
+    const r = $("#f_" + fd.name + "_r"); if (r) r.value = el.value;
+  });
+}
+async function loadExamples() {
+  try {
+    const d = await api("/examples");
+    $("#examples").innerHTML = d.examples.map((e, i) => `<button type="button" data-i="${i}">${esc(e.title)}</button>`).join("");
+    $("#examples").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      fillForm(d.examples[+b.dataset.i].inputs); $("#go").click();
+    }));
+  } catch (e) { $("#examples").innerHTML = ""; }
+}
+$("#go").addEventListener("click", async () => {
+  const btn = $("#go"), err = $("#err"); err.textContent = ""; btn.disabled = true; btn.textContent = "Explaining…";
+  try {
+    const d = await api("/explain", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({values: readForm()})});
+    renderResult(d);
+  } catch (e) { err.textContent = "Could not get a prediction: " + e.message; }
+  finally { btn.disabled = false; btn.textContent = "Predict and explain"; }
+});
+
+/* ---------- result rendering ---------- */
+function divBars(items, valKey, labelFn, maxAbs) {
+  return items.map(c => {
+    const v = c[valKey], w = Math.min(50, Math.abs(v) / maxAbs * 50);
+    const cls = v >= 0 ? "pos" : "neg", left = v >= 0 ? 50 : 50 - w;
+    return `<div class="name" title="${esc(c.feature)}">${esc(c.feature)}${c.value !== undefined ? ` <small>= ${+c.value.toFixed(3)}</small>` : ""}</div>
+      <div class="track div"><div class="fill ${cls}" style="left:${left}%;width:${w}%"></div></div>
+      <div class="num">${labelFn(v)}</div>`;
+  }).join("");
+}
+function waterfall(d) {
+  const top = d.shap_contributions.slice(0, 6);
+  const rest = d.shap_contributions.slice(6).reduce((a, c) => a + c.shap, 0);
+  const clamp = v => Math.max(0, Math.min(100, v * 100));
+  let cum = d.shap_base_value;
+  let h = `<div class="wf"><div class="name tot">Average risk</div><div class="track"><div class="fill neu" style="left:0;width:${clamp(cum)}%"></div></div><div class="num">${pct(cum)}</div>`;
+  const row = (name, delta) => {
+    const a = cum, b = cum + delta; cum = b;
+    const lo = clamp(Math.min(a, b)), w = Math.max(clamp(Math.max(a, b)) - lo, 0.8);
+    h += `<div class="name" title="${esc(name)}">${esc(name)}</div><div class="track"><div class="fill ${delta >= 0 ? "pos" : "neg"}" style="left:${lo}%;width:${w}%"></div></div><div class="num">${sgn(delta)}</div>`;
+  };
+  top.forEach(c => row(`${c.feature} = ${+c.value.toFixed(2)}`, c.shap));
+  if (d.shap_contributions.length > 6) row("all other features", rest);
+  h += `<div class="name tot">This session</div><div class="track"><div class="fill neu" style="left:0;width:${clamp(d.attack_probability)}%"></div></div><div class="num">${pct(d.attack_probability)}</div></div>`;
+  return h;
+}
+function downloadCsv(d) {
+  const lime = Object.fromEntries(d.lime_weights.map(w => [w.feature, w.weight]));
+  const rows = [["feature", "value", "treeshap_contribution", "lime_weight"]].concat(
+    d.shap_contributions.map(c => [c.feature, c.value, c.shap, lime[c.feature] ?? 0]));
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], {type: "text/csv"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "explanation.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+function renderResult(d) {
+  const attack = d.label === "Attack";
+  const shapTop = d.shap_contributions.slice(0, 8);
+  const maxS = Math.max(...shapTop.map(c => Math.abs(c.shap)), 1e-9);
+  const limeItems = d.lime_weights;
+  const maxL = Math.max(...limeItems.map(c => Math.abs(c.weight)), 1e-9);
+  const cls = {"Strong Agreement": "b-strong", "Partial Agreement": "b-partial", "Discordant": "b-disc"}[d.agreement];
+  $("#result").innerHTML = `
+  <div class="card">
+    <div class="verdict">
+      <div class="big">${pct(d.attack_probability)}</div>
+      <div><span class="tag ${attack ? "attack" : "normal"}">${d.label}</span>
+      <div class="legend">attack probability</div></div>
+    </div>
+    <div class="meter" aria-hidden="true"><i style="width:${d.attack_probability*100}%"></i><u style="left:${d.training_set_attack_rate*100}%"></u></div>
+    <div class="legend">Black marker: training set attack rate (${pct(d.training_set_attack_rate)})</div>
+    <div class="summary">${esc(d.summary)}</div>
+  </div>
+  <div class="card">
+    <h2>Why: how the risk builds up (TreeSHAP)</h2>
+    <p class="legend">Start from the average attack probability, then add each feature’s contribution. Red bars push toward attack, green bars toward normal.</p>
+    ${waterfall(d)}
+  </div>
+  <div class="card">
+    <h2>Second opinion: LIME</h2>
+    <p class="legend">The four features LIME finds most influential for this session, with local weights.</p>
+    <div class="bars">${limeItems.length ? divBars(limeItems, "weight", v => (v>=0?"+":"−") + Math.abs(v).toFixed(3), maxL) : "<p class='empty'>No features returned.</p>"}</div>
+  </div>
+  <div class="card">
+    <h2>Do the two methods agree?</h2>
+    <p><span class="badge ${cls}">${d.agreement}</span></p>
+    <div class="kv"><div>Overlap in top 3<b>${d.overlap_count} / 3</b></div><div>Jaccard similarity<b>${d.jaccard_similarity.toFixed(2)}</b></div></div>
+    <div class="two">
+      <div><h3>TreeSHAP top 3</h3>${d.treeshap_top3.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div>
+      <div><h3>LIME top 3</h3>${d.lime_top3.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div>
+    </div>
+    <p style="margin-top:16px"><button class="dl" id="dl" type="button">Download this explanation (CSV)</button></p>
+  </div>`;
+  $("#dl").addEventListener("click", () => downloadCsv(d));
+  $("#result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
+}
+
+/* ---------- global importance ---------- */
+async function loadGlobal() {
+  const slider = $("#alpha");
+  const draw = async () => {
+    const a = slider.value; $("#alphaVal").textContent = (+a).toFixed(2);
+    try {
+      const d = await api("/global-importance?alpha=" + a);
+      const rows = d.features.slice(0, 12), max = Math.max(...rows.map(r => r.hybrid), 1e-9);
+      $("#globalBars").innerHTML = rows.map(r => `
+        <div class="name" title="${esc(r.feature)}">${esc(r.feature)}</div>
+        <div class="track"><div class="fill neu" style="left:0;width:${r.hybrid/max*100}%"></div></div>
+        <div class="num">${r.hybrid.toFixed(3)}</div>`).join("");
+    } catch (e) { $("#globalBars").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  };
+  let t; slider.addEventListener("input", () => { clearTimeout(t); t = setTimeout(draw, 150); });
+  draw();
+}
+
+/* ---------- SP-LIME picks ---------- */
+async function loadPicks() {
+  try {
+    const d = await api("/selected-instances");
+    $("#picksIntro").textContent = `${d.instances.length} representative sessions chosen from ${d.n_candidates} candidates (α = ${d.alpha}, Jaccard penalty λ = ${d.lambda_penalty}). Training set attack rate: ${pct(d.training_set_attack_rate)}.`;
+    $("#picksList").innerHTML = d.instances.map(p => {
+      const cls = {"Strong Agreement": "b-strong", "Partial Agreement": "b-partial", "Discordant": "b-disc"}[p.agreement];
+      const inputs = Object.entries(p.inputs).map(([k, v]) => `<span class="pill">${esc(k)}: ${esc(typeof v === "number" ? +v.toFixed(3) : v)}</span>`).join("");
+      const mx = Math.max(...p.shap_contributions.map(c => Math.abs(c.shap)), 1e-9);
+      return `<div class="card">
+        <h2>Pick ${p.pick}: predicted ${pct(p.prediction)} attack, actually ${p.actual}</h2>
+        <p><span class="badge ${cls}">${p.agreement}</span> &nbsp; overlap ${p.overlap_count}/3, Jaccard ${p.jaccard.toFixed(2)}</p>
+        <div>${inputs}</div>
+        <div class="bars" style="margin-top:12px">${divBars(p.shap_contributions, "shap", sgn, mx)}</div>
+        <div class="two"><div><h3>TreeSHAP top 3</h3>${p.treeshap_top.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div>
+        <div><h3>LIME top 3</h3>${p.lime_top.map(f => `<span class="pill">${esc(f)}</span>`).join("")}</div></div>
+      </div>`;
+    }).join("");
+  } catch (e) { $("#picksList").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- performance ---------- */
+async function loadPerf() {
+  try {
+    const m = await api("/metrics"), r = m.report;
+    const rows = Object.keys(r).filter(k => typeof r[k] === "object").map(k =>
+      `<tr><td>${esc(k)}</td><td class="r">${r[k].precision.toFixed(3)}</td><td class="r">${r[k]["recall"].toFixed(3)}</td><td class="r">${r[k]["f1-score"].toFixed(3)}</td><td class="r">${Math.round(r[k].support)}</td></tr>`).join("");
+    const cm = m.confusion_matrix;
+    $("#perf").innerHTML = `
+      <div class="kv"><div>Accuracy<b>${pct(r.accuracy)}</b></div></div>
+      <div class="tblwrap"><table><tr><th>Class</th><th class="r">Precision</th><th class="r">Recall</th><th class="r">F1</th><th class="r">Support</th></tr>${rows}</table></div>
+      <h3>Confusion matrix (rows: actual, columns: predicted)</h3>
+      <div class="tblwrap"><table><tr><th></th><th class="r">${m.labels[0]}</th><th class="r">${m.labels[1]}</th></tr>
+      <tr><td>${m.labels[0]}</td><td class="r">${cm[0][0]}</td><td class="r">${cm[0][1]}</td></tr>
+      <tr><td>${m.labels[1]}</td><td class="r">${cm[1][0]}</td><td class="r">${cm[1][1]}</td></tr></table></div>`;
+  } catch (e) { $("#perf").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- boot ---------- */
+(async () => {
+  try {
+    const d = await api("/schema");
+    schema = d.fields; baseRate = d.training_set_attack_rate; buildForm(); loadExamples();
+  } catch (e) {
+    setStatus("Cannot reach the model server at " + API, "bad");
+    $("#form").innerHTML = `<p class="err">Check that the backend is running and that <code>config.js</code> points to it. ${esc(e.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

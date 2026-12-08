@@ -1,0 +1,83 @@
+[
+  {
+    "name": "network_packet_size",
+    "kind": "number",
+    "integer": true,
+    "min": 64.0,
+    "max": 1285.0,
+    "default": 499.0
+  },
+  {
+    "name": "protocol_type",
+    "kind": "category",
+    "options": [
+      "ICMP",
+      "TCP",
+      "UDP"
+    ],
+    "default": "TCP"
+  },
+  {
+    "name": "login_attempts",
+    "kind": "number",
+    "integer": true,
+    "min": 1.0,
+    "max": 13.0,
+    "default": 4.0
+  },
+  {
+    "name": "session_duration",
+    "kind": "number",
+    "integer": false,
+    "min": 0.5,
+    "max": 7190.392213,
+    "default": 556.2774574
+  },
+  {
+    "name": "encryption_used",
+    "kind": "category",
+    "options": [
+      "AES",
+      "DES",
+      "None"
+    ],
+    "default": "AES"
+  },
+  {
+    "name": "ip_reputation_score",
+    "kind": "number",
+    "integer": false,
+    "min": 0.002496833,
+    "max": 0.924299192,
+    "default": 0.314778147
+  },
+  {
+    "name": "failed_logins",
+    "kind": "number",
+    "integer": true,
+    "min": 0.0,
+    "max": 5.0,
+    "default": 1.0
+  },
+  {
+    "name": "browser_type",
+    "kind": "category",
+    "options": [
+      "Chrome",
+      "Edge",
+      "Firefox",
+      "Safari",
+      "Unknown"
+    ],
+    "default": "Chrome"
+  },
+  {
+    "name": "unusual_time_access",
+    "kind": "binary",
+    "options": [
+      0,
+      1
+    ],
+    "default": 0
+  }
+]
