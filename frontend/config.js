@@ -1,1 +1,1 @@
-window.API_URL = "PASTE_BACKEND_URL_HERE";
+window.API_URL = "https://xai-hybrid.onrender.com";
